@@ -5438,10 +5438,14 @@ const activeMfUnitIndexForCumul = activeMfUnitIndex;
                         // في البرنامج العادي تبدأ المراجعة من startMfIndex كما كانت دائماً.
                         // عند مرحلة جديدة فقط، نستعمل النافذة الموروثة من المرحلة السابقة ثم نضيف إليها
                         // الوحدات المنجزة في المرحلة الحالية، دون تغيير الورد أو حساب التقدم إطلاقاً.
-                        const mfCumulativeBaseStart = Number.isInteger(PROG.mfCumulativeStartIndex)
+                        // MIH-014: النافذة الموروثة مقترنة دوماً بـ S._mfResumeAbsIndex (تُضبطان معاً عند إنشاء المرحلة).
+                        // إذا أُلغيت نقطة الاستئناف باختيار/تعديل نطاق متفلت جديد، تصبح النافذة الموروثة قديمة
+                        // ولا تُستعمل؛ وإلا بقيت نهاية التراكمي القديمة تسبق الورد الجديد.
+                        const mfInheritedWindowValid = Number.isInteger(S._mfResumeAbsIndex);
+                        const mfCumulativeBaseStart = (mfInheritedWindowValid && Number.isInteger(PROG.mfCumulativeStartIndex))
                             ? PROG.mfCumulativeStartIndex
                             : startMfIndex;
-                        const mfCumulativeInitialEnd = Number.isInteger(PROG.mfCumulativeInitialEndIndex)
+                        const mfCumulativeInitialEnd = (mfInheritedWindowValid && Number.isInteger(PROG.mfCumulativeInitialEndIndex))
                             ? PROG.mfCumulativeInitialEndIndex
                             : startMfIndex - 1;
                         const mfCumulativeEnd = mfCumulativeInitialEnd + clampedIndexForCumul;
